@@ -219,8 +219,8 @@ function updateNavForLoggedInUser() {
   // Build the user dropdown
   navActions.innerHTML = `
     <div class="user-menu-dropdown" id="navUserDropdown" style="cursor:pointer;display:flex;align-items:center;gap:0.5rem;position:relative;">
-      <img src="${avatarUrl}" alt="${user.name}" class="user-avatar-small" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
-      <span style="font-weight:500;">${user.name}</span>
+      <img src="${avatarUrl}" alt="${escapeHtml(user.name)}" class="user-avatar-small" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+      <span style="font-weight:500;">${escapeHtml(user.name)}</span>
       <i class="fas fa-chevron-down" style="font-size:0.75rem;"></i>
       <div class="nav-dropdown-menu" id="navDropdownMenu" style="
         display:none;position:absolute;top:calc(100% + 10px);right:0;
@@ -364,7 +364,7 @@ async function apiSubmitDonation(userId, campaignId, amount) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userId, campaignId, amount })
   });
-  if (!res.ok) throw new Error('Donation failed');
+  if (!res.ok) throw new Error(await parseApiError(res, 'Donation failed'));
   return res.json();
 }
 
@@ -596,12 +596,12 @@ function renderCampaigns() {
       <div class="col-md-4 mb-4">
         <div class="campaign-card-modern" onclick="viewCampaign(${c.id})" style="cursor:pointer;">
           <div class="campaign-image" style="background-image:url('${c.image || 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600'}')">
-            <span class="campaign-category">${c.category || 'General'}</span>
+            <span class="campaign-category">${escapeHtml(c.category || 'General')}</span>
           </div>
           <div class="campaign-content">
-            <h3 class="campaign-title">${c.title}</h3>
+            <h3 class="campaign-title">${escapeHtml(c.title)}</h3>
             ${orgHtml}
-            <p class="campaign-description">${(c.description || '').substring(0, 100)}...</p>
+            <p class="campaign-description">${escapeHtml((c.description || '').substring(0, 100))}...</p>
             <div class="progress-section">
               <div class="progress-bar">
                 <div class="progress-fill" style="width:${Math.min((currentField(c) / goalField(c)) * 100, 100)}%"></div>
@@ -666,8 +666,8 @@ function renderCampaignDetails(c) {
     <div class="campaign-detail-card">
       <div class="detail-hero" style="background-image:url('${c.image || 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600'}')">
         <div class="detail-hero-overlay">
-          <h1>${c.title}</h1>
-          <p>${c.description || ''}</p>
+          <h1>${escapeHtml(c.title)}</h1>
+          <p>${escapeHtml(c.description || '')}</p>
         </div>
       </div>
       <div class="detail-content">
@@ -818,7 +818,7 @@ function renderAdminDonationsTable(donations) {
 
   table.innerHTML = donations.map(d => `
     <tr>
-      <td>${d.campaignTitle || (d.campaignId ? 'Campaign #' + d.campaignId : '-')}</td>
+      <td>${escapeHtml(d.campaignTitle || (d.campaignId ? 'Campaign #' + d.campaignId : '-'))}</td>
       <td><strong>$${(d.amount ?? 0).toLocaleString()}</strong></td>
       <td>${d.date || '-'}</td>
       <td><span class="status-badge ${d.status === 'COMPLETED' || d.status === 'SUCCESS' ? 'approved' : 'pending'}">${d.status || 'COMPLETED'}</span></td>
@@ -837,9 +837,9 @@ function renderAdminVolunteersTable(volunteers) {
 
   table.innerHTML = volunteers.map(v => `
     <tr>
-      <td>${v.volunteerName || '-'}</td>
+      <td>${escapeHtml(v.volunteerName || '-')}</td>
       <td>${v.email || '-'}${v.phone ? `<br><small style="color:#6b7280;">${v.phone}</small>` : ''}</td>
-      <td>${v.campaignTitle || (v.campaignId ? 'Campaign #' + v.campaignId : '-')}</td>
+      <td>${escapeHtml(v.campaignTitle || (v.campaignId ? 'Campaign #' + v.campaignId : '-'))}</td>
       <td>${v.joinedDate || '-'}</td>
       <td>${v.hours || '-'}</td>
       <td><span class="status-badge ${v.status === 'APPROVED' || v.status === 'ACCEPTED' ? 'approved' : v.status === 'REJECTED' ? 'rejected' : 'pending'}">${v.status || 'PENDING'}</span></td>
@@ -883,7 +883,7 @@ function renderAdminCampaignsTable(pendingCampaigns, approvedCampaigns) {
 
     return `
       <tr>
-        <td><strong>${c.title}</strong><br><small style="color:var(--gray-500);">${c.category || ''}</small></td>
+        <td><strong>${escapeHtml(c.title)}</strong><br><small style="color:var(--gray-500);">${escapeHtml(c.category || '')}</small></td>
         <td>${c.creator || c.organizationId || '-'}</td>
         <td>$${goal.toLocaleString()}</td>
         <td>$${current.toLocaleString()}</td>
@@ -967,7 +967,7 @@ function renderUsersTable(users) {
 
   table.innerHTML = users.map(u => `
     <tr>
-      <td>${u.name || u.fullName || '-'}</td>
+      <td>${escapeHtml(u.name || u.fullName || '-')}</td>
       <td>${u.email}</td>
       <td><span class="status-badge ${u.role === 'ADMIN' ? 'pending' : 'approved'}">${u.role}</span></td>
       <td><span class="status-badge approved">Active</span></td>
@@ -1005,8 +1005,8 @@ function renderTopCampaigns(campaigns) {
   container.innerHTML = sorted.map(c => `
     <div class="top-campaign-item">
       <div class="campaign-info">
-        <h4>${c.title}</h4>
-        <span>${c.category || ''}</span>
+        <h4>${escapeHtml(c.title)}</h4>
+        <span>${escapeHtml(c.category || '')}</span>
       </div>
       <div class="campaign-amount">$${(c.currentAmount || 0).toLocaleString()}</div>
     </div>
@@ -1170,9 +1170,9 @@ function renderVolunteerReview(application) {
       <dt>Campaign</dt><dd>${campaignTitle}</dd>
       <dt>Email</dt><dd>${application.email || '—'}</dd>
       <dt>Phone</dt><dd>${application.phone || '—'}</dd>
-      <dt>Availability</dt><dd>${application.availability || '—'}</dd>
-      <dt>Skills / Experience</dt><dd>${application.skills || application.experience || '—'}</dd>
-      ${application.whyJoin ? `<dt>Why you want to volunteer</dt><dd>${application.whyJoin}</dd>` : ''}
+      <dt>Availability</dt><dd>${escapeHtml(application.availability || '—')}</dd>
+      <dt>Skills / Experience</dt><dd>${escapeHtml(application.skills || application.experience || '—')}</dd>
+      ${application.whyJoin ? `<dt>Why you want to volunteer</dt><dd>${escapeHtml(application.whyJoin)}</dd>` : ''}
     </dl>
   `;
 }
@@ -1390,8 +1390,8 @@ async function loadCampaignSelectList() {
         : '';
       return `
       <div class="campaign-option" data-id="${c.id}" onclick="volunteerSelectCampaign(${c.id}, this)">
-        <strong>${c.title}</strong>
-        <div style="font-size:0.875rem;color:var(--gray-500);">${c.category || ''}</div>
+        <strong>${escapeHtml(c.title)}</strong>
+        <div style="font-size:0.875rem;color:var(--gray-500);">${escapeHtml(c.category || '')}</div>
         ${statusTag}
       </div>
     `;
@@ -1700,9 +1700,9 @@ function renderVolunteerHistory(volunteers) {
   container.innerHTML = volunteers.map(v => `
     <div class="volunteer-card">
       <div class="vol-info">
-        <h4>${v.campaignTitle || 'Campaign #' + v.campaignId}</h4>
-        <p>${v.skills || '-'} · ${v.availability || '-'}</p>
-        ${v.whyJoin ? `<p style="margin-top:0.25rem;color:#6b7280;font-size:0.8rem;font-style:italic;">"${v.whyJoin}"</p>` : ''}
+        <h4>${escapeHtml(v.campaignTitle || 'Campaign #' + v.campaignId)}</h4>
+        <p>${escapeHtml(v.skills || '-')} · ${escapeHtml(v.availability || '-')}</p>
+        ${v.whyJoin ? `<p style="margin-top:0.25rem;color:#6b7280;font-size:0.8rem;font-style:italic;">"${escapeHtml(v.whyJoin)}"</p>` : ''}
       </div>
       <span class="status-badge ${v.status === 'APPROVED' ? 'approved' : v.status === 'REJECTED' ? 'rejected' : 'pending'}">${v.status || 'PENDING'}</span>
     </div>
@@ -1891,7 +1891,7 @@ function renderOrgCampaigns(filter = 'all', search = '') {
           <span class="campaign-status status-${(c.status || 'pending').toLowerCase()}">${c.status || 'PENDING'}</span>
         </div>
         <div class="org-campaign-content">
-          <h4>${c.title}</h4>
+          <h4>${escapeHtml(c.title)}</h4>
           <div class="progress-section">
             <div class="progress-bar">
               <div class="progress-fill" style="width:${Math.min((current / goal) * 100, 100)}%"></div>

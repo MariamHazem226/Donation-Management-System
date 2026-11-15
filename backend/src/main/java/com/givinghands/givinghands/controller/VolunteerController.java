@@ -1,9 +1,11 @@
 package com.givinghands.givinghands.controller;
 
 import com.givinghands.givinghands.dto.VolunteerDTO;
+import com.givinghands.givinghands.exception.ConflictException;
 import com.givinghands.givinghands.service.VolunteerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +36,8 @@ public class VolunteerController {
                 return ResponseEntity.badRequest().body(Map.of("error", "Please provide a reason for volunteering"));
             }
             return ResponseEntity.ok(volunteerService.applyVolunteer(volunteerDTO));
+        } catch (ConflictException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

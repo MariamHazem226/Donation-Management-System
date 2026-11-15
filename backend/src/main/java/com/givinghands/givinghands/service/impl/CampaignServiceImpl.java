@@ -52,15 +52,15 @@ public class CampaignServiceImpl implements CampaignService {
         if (!"ORGANIZATION".equals(creatorRole) && !"ADMIN".equals(creatorRole))
             throw new RuntimeException("Only organization accounts can create campaigns");
 
-        String title = ValidationUtil.sanitize(campaignDTO.getTitle());
-        String description = ValidationUtil.sanitize(campaignDTO.getDescription());
+        String title = ValidationUtil.cleanText(campaignDTO.getTitle());
+        String description = ValidationUtil.cleanText(campaignDTO.getDescription());
         if (!ValidationUtil.notEmpty(description))
             description = title;
 
         Campaign campaign = new Campaign();
         campaign.setTitle(title);
         campaign.setDescription(description);
-        campaign.setCategory(ValidationUtil.sanitize(campaignDTO.getCategory()));
+        campaign.setCategory(ValidationUtil.cleanText(campaignDTO.getCategory()));
         campaign.setGoalAmount(campaignDTO.getGoalAmount());
         campaign.setCurrentAmount(0.0);
         campaign.setDeadline(campaignDTO.getDeadline());
@@ -88,13 +88,13 @@ public class CampaignServiceImpl implements CampaignService {
                 .orElseThrow(() -> new RuntimeException("Campaign not found with id: " + id));
 
         if (campaignDTO.getTitle() != null)
-            existing.setTitle(ValidationUtil.sanitize(campaignDTO.getTitle()));
+            existing.setTitle(ValidationUtil.cleanText(campaignDTO.getTitle()));
 
         if (campaignDTO.getDescription() != null)
-            existing.setDescription(ValidationUtil.sanitize(campaignDTO.getDescription()));
+            existing.setDescription(ValidationUtil.cleanText(campaignDTO.getDescription()));
 
         if (campaignDTO.getCategory() != null)
-            existing.setCategory(ValidationUtil.sanitize(campaignDTO.getCategory()));
+            existing.setCategory(ValidationUtil.cleanText(campaignDTO.getCategory()));
 
         if (campaignDTO.getGoalAmount() != null)
             existing.setGoalAmount(campaignDTO.getGoalAmount());
@@ -175,9 +175,9 @@ public class CampaignServiceImpl implements CampaignService {
         CampaignDTO dto = new CampaignDTO();
 
         dto.setId(c.getId());
-        dto.setTitle(ValidationUtil.sanitize(c.getTitle()));
-        dto.setDescription(ValidationUtil.sanitize(c.getDescription()));
-        dto.setCategory(ValidationUtil.sanitize(c.getCategory()));
+        dto.setTitle(c.getTitle());
+        dto.setDescription(c.getDescription());
+        dto.setCategory(c.getCategory());
 
         dto.setGoalAmount(c.getGoalAmount());
         dto.setCurrentAmount(c.getCurrentAmount());

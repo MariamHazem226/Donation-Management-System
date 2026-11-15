@@ -40,7 +40,7 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Password must be at least 6 characters");
 
 
-        name = ValidationUtil.sanitize(name);
+        name = ValidationUtil.cleanText(name);
         email = email.trim().toLowerCase();
 
         if (userRepository.findByEmail(email).isPresent())
@@ -143,7 +143,7 @@ public class AuthServiceImpl implements AuthService {
         }
         user.setOauthProvider("google");
         if (name != null && !name.isBlank()) {
-            user.setName(ValidationUtil.sanitize(name));
+            user.setName(ValidationUtil.cleanText(name));
         }
         if (pictureUrl != null && !pictureUrl.isBlank()) {
             user.setAvatarUrl(pictureUrl);
@@ -154,7 +154,7 @@ public class AuthServiceImpl implements AuthService {
     private User createGoogleUser(String googleId, String email, String name, String pictureUrl, String role) {
         User user = new User();
         user.setEmail(email);
-        user.setName(name != null && !name.isBlank() ? ValidationUtil.sanitize(name) : email.split("@")[0]);
+        user.setName(name != null && !name.isBlank() ? ValidationUtil.cleanText(name) : email.split("@")[0]);
         user.setRole(role);
         user.setGoogleId(googleId);
         user.setOauthProvider("google");

@@ -333,7 +333,7 @@
       const showCampaign = options.showCampaign !== false;
       const campaignId = v.campaignId;
       const campaignTitle = escapeHtml(v.campaignTitle || options.campaignTitle || 'Campaign');
-      const titleForFn = (v.campaignTitle || options.campaignTitle || '').replace(/'/g, "\\'");
+      const titleForFn = escapeHtml(JSON.stringify(v.campaignTitle || options.campaignTitle || ''));
       const email = v.email ? escapeHtml(v.email) : '—';
       const phone = v.phone ? escapeHtml(v.phone) : '—';
       const emailLink = v.email
@@ -364,10 +364,10 @@
             <span class="status-badge ${volunteerStatusClass(v.status)}">${volunteerStatusLabel(v.status)}</span>
             <div class="vol-actions">
               ${(v.status || 'PENDING').toUpperCase() === 'PENDING' ? `
-                <button class="btn-sm btn-approve" onclick="approveVol(${v.id}, ${campaignId}, '${titleForFn}')">Approve</button>
-                <button class="btn-sm btn-reject" onclick="rejectVol(${v.id}, ${campaignId}, '${titleForFn}')">Reject</button>
+                <button class="btn-sm btn-approve" onclick="approveVol(${v.id}, ${campaignId}, ${titleForFn})">Approve</button>
+                <button class="btn-sm btn-reject" onclick="rejectVol(${v.id}, ${campaignId}, ${titleForFn})">Reject</button>
               ` : ''}
-              <button class="btn-sm btn-danger-sm" onclick="deleteVol(${v.id}, ${campaignId}, '${titleForFn}')">Remove</button>
+              <button class="btn-sm btn-danger-sm" onclick="deleteVol(${v.id}, ${campaignId}, ${titleForFn})">Remove</button>
             </div>
           </div>
         </div>
@@ -450,7 +450,7 @@
           const sorted = [...myCampaigns].sort((a,b) => (b.currentAmount||0) - (a.currentAmount||0)).slice(0,3);
           top.innerHTML = sorted.map(c => `
             <div style="display:flex;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #f3f4f6;">
-              <strong>${c.title}</strong>
+              <strong>${escapeHtml(c.title)}</strong>
               <span style="color:#3B82F6;font-weight:600;">$${(c.currentAmount||0).toLocaleString()}</span>
             </div>
           `).join('');
@@ -473,9 +473,9 @@
               <div class="card-body">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
                   <div>
-                    <h3 style="margin:0 0 0.25rem;">${c.title}</h3>
+                    <h3 style="margin:0 0 0.25rem;">${escapeHtml(c.title)}</h3>
                     <span class="status-badge ${c.status === 'APPROVED' ? 'approved' : 'pending'}">${c.status || 'PENDING'}</span>
-                    ${c.category ? `<span style="margin-left:0.5rem;font-size:0.8rem;color:#6b7280;">${c.category}</span>` : ''}
+                    ${c.category ? `<span style="margin-left:0.5rem;font-size:0.8rem;color:#6b7280;">${escapeHtml(c.category)}</span>` : ''}
                   </div>
                   <div style="text-align:right;">
                     <div style="font-size:1.25rem;font-weight:700;color:#3B82F6;">$${current.toLocaleString()}</div>
@@ -486,13 +486,13 @@
                   <div class="progress-fill" style="width:${pct}%"></div>
                 </div>
                 <div style="font-size:0.8rem;color:#6b7280;margin-bottom:1rem;">${pct}% funded</div>
-                <p style="color:#6b7280;font-size:0.875rem;margin:0 0 1rem;">${(c.description||'').substring(0,120)}...</p>
+                <p style="color:#6b7280;font-size:0.875rem;margin:0 0 1rem;">${escapeHtml((c.description||'').substring(0,120))}...</p>
 
                 <div class="card-actions">
                   <button class="btn-sm btn-primary" onclick="editOrgCampaign(${c.id})">
                     <i class="fas fa-edit"></i> Edit
                   </button>
-                  <button class="btn-sm" style="background:#f3f4f6;color:#374151;" onclick="showVolunteersModal(${c.id}, '${c.title.replace(/'/g,"\\'")}')">
+                  <button class="btn-sm" style="background:#f3f4f6;color:#374151;" onclick="showVolunteersModal(${c.id}, ${escapeHtml(JSON.stringify(c.title))})">
                     <i class="fas fa-users"></i> Volunteers (${vols.length}${pendingVols > 0 ? ' · ' + pendingVols + ' pending' : ''})
                   </button>
                   <button class="btn-sm btn-danger-sm" onclick="orgDeleteCampaign(${c.id})">

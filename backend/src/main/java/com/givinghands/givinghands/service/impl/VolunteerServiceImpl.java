@@ -1,6 +1,7 @@
 package com.givinghands.givinghands.service.impl;
 
 import com.givinghands.givinghands.dto.VolunteerDTO;
+import com.givinghands.givinghands.exception.ConflictException;
 import com.givinghands.givinghands.entity.Volunteer;
 import com.givinghands.givinghands.entity.User;
 import com.givinghands.givinghands.entity.Campaign;
@@ -10,7 +11,9 @@ import com.givinghands.givinghands.repository.CampaignRepository;
 import com.givinghands.givinghands.notification.NotificationEvents;
 import com.givinghands.givinghands.notification.NotificationPublisher;
 import com.givinghands.givinghands.service.VolunteerService;
+import com.givinghands.givinghands.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -60,20 +63,31 @@ public class VolunteerServiceImpl implements VolunteerService {
             throw new RuntimeException("Volunteer applications are only open for approved campaigns");
         }
 
+        if (volunteerRepository.existsByUser_IdAndCampaign_Id(user.getId(), campaign.getId())) {
+            throw new ConflictException("You have already applied to this campaign");
+        }
+
         Volunteer volunteer = new Volunteer();
         volunteer.setUser(user);
         volunteer.setCampaign(campaign);
         volunteer.setStatus("PENDING");
         volunteer.setAppliedDate(LocalDate.now());
-        volunteer.setWhyJoin(dto.getWhyJoin());
-        volunteer.setSkills(dto.getSkills());
-        volunteer.setAvailability(dto.getAvailability());
-        volunteer.setExperience(dto.getExperience());
+        volunteer.setWhyJoin(ValidationUtil.cleanText(dto.getWhyJoin()));
+        volunteer.setSkills(ValidationUtil.cleanText(dto.getSkills()));
+        volunteer.setAvailability(ValidationUtil.cleanText(dto.getAvailability()));
+        volunteer.setExperience(ValidationUtil.cleanText(dto.getExperience()));
         if (dto.getPhone() != null && !dto.getPhone().isBlank()) {
             volunteer.setPhone(dto.getPhone().trim());
         }
 
-        Volunteer saved = volunteerRepository.save(volunteer);
+        Volunteer saved;
+        try {
+            saved = volunteerRepository.save(volunteer);
+        } catch (DataIntegrityViolationException e) {
+            // Two requests can pass the check above at the same time; the unique
+            // constraint (user_id, campaign_id) is the last safeguard.
+            throw new ConflictException("You have already applied to this campaign");
+        }
 
         notificationPublisher.publish(
                 NotificationEvents.ORG_VOLUNTEER_APPLIED,
