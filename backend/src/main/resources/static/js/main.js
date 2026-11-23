@@ -838,7 +838,7 @@ function renderAdminVolunteersTable(volunteers) {
   table.innerHTML = volunteers.map(v => `
     <tr>
       <td>${escapeHtml(v.volunteerName || '-')}</td>
-      <td>${v.email || '-'}${v.phone ? `<br><small style="color:#6b7280;">${v.phone}</small>` : ''}</td>
+      <td>${escapeHtml(v.email || '-')}${v.phone ? `<br><small style="color:#6b7280;">${escapeHtml(v.phone)}</small>` : ''}</td>
       <td>${escapeHtml(v.campaignTitle || (v.campaignId ? 'Campaign #' + v.campaignId : '-'))}</td>
       <td>${v.joinedDate || '-'}</td>
       <td>${v.hours || '-'}</td>
@@ -1168,8 +1168,8 @@ function renderVolunteerReview(application) {
     </div>
     <dl class="review-details">
       <dt>Campaign</dt><dd>${campaignTitle}</dd>
-      <dt>Email</dt><dd>${application.email || '—'}</dd>
-      <dt>Phone</dt><dd>${application.phone || '—'}</dd>
+      <dt>Email</dt><dd>${escapeHtml(application.email || '—')}</dd>
+      <dt>Phone</dt><dd>${escapeHtml(application.phone || '—')}</dd>
       <dt>Availability</dt><dd>${escapeHtml(application.availability || '—')}</dd>
       <dt>Skills / Experience</dt><dd>${escapeHtml(application.skills || application.experience || '—')}</dd>
       ${application.whyJoin ? `<dt>Why you want to volunteer</dt><dd>${escapeHtml(application.whyJoin)}</dd>` : ''}

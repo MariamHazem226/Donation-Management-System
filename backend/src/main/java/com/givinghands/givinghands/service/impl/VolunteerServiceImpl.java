@@ -76,8 +76,9 @@ public class VolunteerServiceImpl implements VolunteerService {
         volunteer.setSkills(ValidationUtil.cleanText(dto.getSkills()));
         volunteer.setAvailability(ValidationUtil.cleanText(dto.getAvailability()));
         volunteer.setExperience(ValidationUtil.cleanText(dto.getExperience()));
-        if (dto.getPhone() != null && !dto.getPhone().isBlank()) {
-            volunteer.setPhone(dto.getPhone().trim());
+        String cleanPhone = ValidationUtil.cleanText(dto.getPhone());
+        if (cleanPhone != null && !cleanPhone.isBlank()) {
+            volunteer.setPhone(cleanPhone);
         }
 
         Volunteer saved;
