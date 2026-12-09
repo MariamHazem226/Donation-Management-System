@@ -13,7 +13,7 @@ import com.givinghands.givinghands.repository.CampaignRepository;
 import com.givinghands.givinghands.repository.DonationRepository;
 import com.givinghands.givinghands.repository.UserRepository;
 import com.givinghands.givinghands.repository.VolunteerRepository;
-import com.givinghands.givinghands.service.NotificationService;
+import com.givinghands.givinghands.service.InAppNotificationService;
 import com.givinghands.givinghands.service.UserNotificationService;
 import com.givinghands.givinghands.util.EmailTemplateUtil;
 import org.slf4j.Logger;
@@ -29,13 +29,13 @@ public class UserNotificationServiceImpl implements UserNotificationService {
     private final VolunteerRepository volunteerRepository;
     private final UserRepository userRepository;
     private final CampaignRepository campaignRepository;
-    private final NotificationService notificationService;
+    private final InAppNotificationService notificationService;
 
     public UserNotificationServiceImpl(DonationRepository donationRepository,
                                        VolunteerRepository volunteerRepository,
                                        UserRepository userRepository,
                                        CampaignRepository campaignRepository,
-                                       NotificationService notificationService) {
+                                       InAppNotificationService notificationService) {
         this.donationRepository = donationRepository;
         this.volunteerRepository = volunteerRepository;
         this.userRepository = userRepository;
@@ -61,10 +61,11 @@ public class UserNotificationServiceImpl implements UserNotificationService {
 
         TemplateContext ctx = EmailTemplateUtil.baseContext()
                 .put("campaignTitle", campaign != null ? campaign.getTitle() : "Campaign")
+                .put("campaignId", donation.getCampaignId())
                 .put("amount", donation.getAmount())
                 .put("date", donation.getDate());
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 NotificationEventType.USER_DONATION_SUBMITTED,
                 EmailTemplateName.USER_DONATION_SUBMITTED,
                 recipient,
@@ -105,9 +106,10 @@ public class UserNotificationServiceImpl implements UserNotificationService {
 
         Campaign campaign = volunteer.getCampaign();
         TemplateContext ctx = EmailTemplateUtil.baseContext()
-                .put("campaignTitle", campaign != null ? campaign.getTitle() : "Campaign");
+                .put("campaignTitle", campaign != null ? campaign.getTitle() : "Campaign")
+                .put("campaignId", campaign != null ? campaign.getId() : null);
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 eventType,
                 template,
                 recipient,

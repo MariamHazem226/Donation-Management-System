@@ -10,7 +10,7 @@ import com.givinghands.givinghands.notification.TemplateContext;
 import com.givinghands.givinghands.repository.CampaignRepository;
 import com.givinghands.givinghands.repository.UserRepository;
 import com.givinghands.givinghands.service.AdminNotificationService;
-import com.givinghands.givinghands.service.NotificationService;
+import com.givinghands.givinghands.service.InAppNotificationService;
 import com.givinghands.givinghands.util.EmailTemplateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +25,11 @@ public class AdminNotificationServiceImpl implements AdminNotificationService {
 
     private final UserRepository userRepository;
     private final CampaignRepository campaignRepository;
-    private final NotificationService notificationService;
+    private final InAppNotificationService notificationService;
 
     public AdminNotificationServiceImpl(UserRepository userRepository,
                                         CampaignRepository campaignRepository,
-                                        NotificationService notificationService) {
+                                        InAppNotificationService notificationService) {
         this.userRepository = userRepository;
         this.campaignRepository = campaignRepository;
         this.notificationService = notificationService;
@@ -52,11 +52,12 @@ public class AdminNotificationServiceImpl implements AdminNotificationService {
                     .put("title", "Campaign Goal Reached")
                     .put("subtitle", "A campaign has reached its fundraising goal")
                     .put("campaignTitle", campaign.getTitle())
+                    .put("campaignId", campaign.getId())
                     .put("goalAmount", campaign.getGoalAmount())
                     .put("currentAmount", campaign.getCurrentAmount())
                     .put("deadline", campaign.getDeadline());
 
-            notificationService.sendEmail(new NotificationRequest(
+            notificationService.deliver(new NotificationRequest(
                     NotificationEventType.ADMIN_CAMPAIGN_GOAL_REACHED,
                     EmailTemplateName.ADMIN_CAMPAIGN_GOAL_REACHED,
                     recipient,
@@ -85,13 +86,14 @@ public class AdminNotificationServiceImpl implements AdminNotificationService {
 
             TemplateContext ctx = EmailTemplateUtil.baseContext()
                     .put("campaignTitle", campaign.getTitle())
+                    .put("campaignId", campaign.getId())
                     .put("orgName", orgName)
                     .put("orgEmail", orgEmail)
                     .put("goalAmount", campaign.getGoalAmount())
                     .put("deadline", campaign.getDeadline())
                     .put("status", campaign.getStatus());
 
-            notificationService.sendEmail(new NotificationRequest(
+            notificationService.deliver(new NotificationRequest(
                     NotificationEventType.ADMIN_NEW_CAMPAIGN_REQUEST,
                     EmailTemplateName.ADMIN_NEW_CAMPAIGN_REQUEST,
                     recipient,
@@ -120,7 +122,7 @@ public class AdminNotificationServiceImpl implements AdminNotificationService {
                     .put("orgName", org.getName())
                     .put("orgEmail", org.getEmail());
 
-            notificationService.sendEmail(new NotificationRequest(
+            notificationService.deliver(new NotificationRequest(
                     NotificationEventType.ADMIN_NEW_ORG_REGISTERED,
                     EmailTemplateName.ADMIN_NEW_ORG_REGISTERED,
                     recipient,

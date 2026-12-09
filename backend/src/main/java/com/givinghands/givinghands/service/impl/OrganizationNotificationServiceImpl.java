@@ -11,7 +11,7 @@ import com.givinghands.givinghands.notification.TemplateContext;
 import com.givinghands.givinghands.repository.CampaignRepository;
 import com.givinghands.givinghands.repository.UserRepository;
 import com.givinghands.givinghands.repository.VolunteerRepository;
-import com.givinghands.givinghands.service.NotificationService;
+import com.givinghands.givinghands.service.InAppNotificationService;
 import com.givinghands.givinghands.service.OrganizationNotificationService;
 import com.givinghands.givinghands.util.EmailTemplateUtil;
 import org.slf4j.Logger;
@@ -26,12 +26,12 @@ public class OrganizationNotificationServiceImpl implements OrganizationNotifica
     private final VolunteerRepository volunteerRepository;
     private final CampaignRepository campaignRepository;
     private final UserRepository userRepository;
-    private final NotificationService notificationService;
+    private final InAppNotificationService notificationService;
 
     public OrganizationNotificationServiceImpl(VolunteerRepository volunteerRepository,
                                                CampaignRepository campaignRepository,
                                                UserRepository userRepository,
-                                               NotificationService notificationService) {
+                                               InAppNotificationService notificationService) {
         this.volunteerRepository = volunteerRepository;
         this.campaignRepository = campaignRepository;
         this.userRepository = userRepository;
@@ -51,7 +51,7 @@ public class OrganizationNotificationServiceImpl implements OrganizationNotifica
                 .put("orgName", org.getName())
                 .put("message", "Thank you for registering your organization on GivingHands.");
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 NotificationEventType.ORG_REGISTRATION_WELCOME,
                 EmailTemplateName.ORG_REGISTRATION_WELCOME,
                 recipient,
@@ -73,7 +73,7 @@ public class OrganizationNotificationServiceImpl implements OrganizationNotifica
                 .put("orgName", org.getName())
                 .put("message", "Your organization account has been approved. You can sign in and start using the platform.");
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 NotificationEventType.ORG_WELCOME_APPROVED,
                 EmailTemplateName.ORG_WELCOME_APPROVED,
                 recipient,
@@ -102,9 +102,10 @@ public class OrganizationNotificationServiceImpl implements OrganizationNotifica
         User volunteerUser = volunteer.getUser();
         TemplateContext ctx = EmailTemplateUtil.baseContext()
                 .put("campaignTitle", campaign.getTitle())
+                .put("campaignId", campaign.getId())
                 .put("volunteerName", volunteerUser != null ? volunteerUser.getName() : "A volunteer");
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 NotificationEventType.ORG_VOLUNTEER_APPLIED,
                 EmailTemplateName.ORG_VOLUNTEER_APPLIED,
                 recipient,
@@ -124,10 +125,11 @@ public class OrganizationNotificationServiceImpl implements OrganizationNotifica
 
         TemplateContext ctx = EmailTemplateUtil.baseContext()
                 .put("campaignTitle", campaign.getTitle())
+                .put("campaignId", campaign.getId())
                 .put("orgName", recipient.name())
                 .put("message", "Your campaign request has been approved and is now active.");
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 NotificationEventType.ORG_CAMPAIGN_APPROVED,
                 EmailTemplateName.ORG_CAMPAIGN_APPROVED,
                 recipient,
@@ -147,10 +149,11 @@ public class OrganizationNotificationServiceImpl implements OrganizationNotifica
 
         TemplateContext ctx = EmailTemplateUtil.baseContext()
                 .put("campaignTitle", campaign.getTitle())
+                .put("campaignId", campaign.getId())
                 .put("orgName", recipient.name())
                 .put("message", "Your campaign request has been rejected by the admin.");
 
-        notificationService.sendEmail(new NotificationRequest(
+        notificationService.deliver(new NotificationRequest(
                 NotificationEventType.ORG_CAMPAIGN_REJECTED,
                 EmailTemplateName.ORG_CAMPAIGN_REJECTED,
                 recipient,

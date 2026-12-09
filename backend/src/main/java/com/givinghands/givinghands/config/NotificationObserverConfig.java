@@ -1,6 +1,6 @@
 package com.givinghands.givinghands.config;
 
-import com.givinghands.givinghands.pattern.observer.EmailNotificationListener;
+import com.givinghands.givinghands.pattern.observer.InAppNotificationListener;
 import com.givinghands.givinghands.pattern.observer.LoggingNotificationListener;
 import com.givinghands.givinghands.pattern.observer.NotificationEventManager;
 import org.springframework.boot.CommandLineRunner;
@@ -17,10 +17,10 @@ public class NotificationObserverConfig {
     CommandLineRunner registerNotificationObservers(
             NotificationEventManager eventManager,
             LoggingNotificationListener loggingListener,
-            EmailNotificationListener emailListener) {
+            InAppNotificationListener inAppListener) {
         return args -> {
             eventManager.subscribe(loggingListener);
-            eventManager.subscribe(emailListener);
+            eventManager.subscribe(inAppListener);
         };
     }
 }
