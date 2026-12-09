@@ -159,6 +159,8 @@
         '<ul class="gh-notif-list" id="ghNotifList"></ul></div>';
     if (anchor) host.insertBefore(root, anchor); else host.appendChild(root);
     state.root = root;
+    state.host = host;
+    watchHost();
 
     document.getElementById('ghNotifBtn').addEventListener('click', function (e) {
       e.stopPropagation();
@@ -171,6 +173,18 @@
       if (e.key === 'Escape' && state.open) { togglePanel(false); document.getElementById('ghNotifBtn').focus(); }
     });
     return true;
+  }
+
+  // main.js rebuilds .nav-actions (innerHTML) again after the profile/organization data loads and
+  // after an avatar upload, which would remove the bell. Put it back whenever that happens.
+  function watchHost() {
+    if (state.observer || !state.host) return;
+    state.observer = new MutationObserver(function () {
+      if (!state.root || state.host.contains(state.root)) return;
+      var anchor = state.host.querySelector('.user-menu-dropdown, .user-profile');
+      if (anchor) state.host.insertBefore(state.root, anchor);
+    });
+    state.observer.observe(state.host, { childList: true });
   }
 
   // ---------- rendering ----------
@@ -295,6 +309,8 @@
   function destroy() {
     if (state.timer) clearInterval(state.timer);
     state.timer = null;
+    if (state.observer) state.observer.disconnect();
+    state.observer = null;
     if (state.root) state.root.remove();
     state.root = null;
   }
