@@ -531,47 +531,53 @@
       }
     }
 
+    // MR-09: fetch() does not throw on 400/404/409, so check the status and show the server's message.
+    async function ensureOk(res, fallback) {
+      if (!res.ok) throw new Error(await parseApiError(res, fallback));
+      return res;
+    }
+
     async function approveVol(volId, campaignId, title) {
       try {
-        await fetch(`${API}/volunteers/${volId}/approve`, { method: 'PUT' });
+        await ensureOk(await fetch(`${API}/volunteers/${volId}/approve`, { method: 'PUT' }), 'Failed to approve');
         showToast('Volunteer approved!');
         await showVolunteersModal(campaignId, title);
         await renderOrgCampaignsFull();
-      } catch(e) { showToast('Failed to approve', 'error'); }
+      } catch(e) { showToast(e.message || 'Failed to approve', 'error'); }
     }
 
 
     async function rejectVol(volId, campaignId, title) {
       if (!confirm('Reject this volunteer?')) return;
       try {
-        await fetch(`${API}/volunteers/${volId}/reject`, { method: 'PUT' });
+        await ensureOk(await fetch(`${API}/volunteers/${volId}/reject`, { method: 'PUT' }), 'Failed to reject volunteer');
         showToast('Volunteer rejected');
         await showVolunteersModal(campaignId, title);
         await renderOrgCampaignsFull();
       } catch (e) {
-        showToast('Failed to reject volunteer', 'error');
+        showToast(e.message || 'Failed to reject volunteer', 'error');
       }
     }
 
     async function deleteVol(volId, campaignId, title) {
       if (!confirm('Remove this volunteer application?')) return;
       try {
-        await fetch(`${API}/volunteers/${volId}`, { method: 'DELETE' });
+        await ensureOk(await fetch(`${API}/volunteers/${volId}`, { method: 'DELETE' }), 'Failed to remove volunteer');
         showToast('Volunteer removed');
         await showVolunteersModal(campaignId, title);
         await renderOrgCampaignsFull();
       } catch (e) {
-        showToast('Failed to remove volunteer', 'error');
+        showToast(e.message || 'Failed to remove volunteer', 'error');
       }
     }
 
     async function orgDeleteCampaign(id) {
       if (!confirm('Delete this campaign? This cannot be undone.')) return;
       try {
-        await fetch(`${API}/campaigns/${id}`, { method: 'DELETE' });
+        await ensureOk(await fetch(`${API}/campaigns/${id}`, { method: 'DELETE' }), 'Failed to delete campaign');
         showToast('Campaign deleted!');
         renderOrgCampaignsFull();
-      } catch(e) { showToast('Failed to delete', 'error'); }
+      } catch(e) { showToast(e.message || 'Failed to delete', 'error'); }
     }
 
     // ── Init ──
@@ -630,7 +636,7 @@
               })
             });
 
-            if (!createRes.ok) throw new Error('Failed to create campaign');
+            await ensureOk(createRes, 'Failed to create campaign');
             const createdCampaign = await createRes.json();
 
             const fileInput = document.getElementById('campaignImageFile');
@@ -648,7 +654,7 @@
             const imgEl = document.getElementById('campaignImageFile');
             if (imgEl) imgEl.value = '';
             await renderOrgCampaignsFull();
-          } catch(err) { showToast('Failed to create campaign', 'error'); }
+          } catch(err) { showToast(err.message || 'Failed to create campaign', 'error'); }
         });
       }
 
@@ -659,7 +665,7 @@
           e.preventDefault();
           const id = document.getElementById('editCampaignId').value;
           try {
-            await fetch(`${API}/campaigns/${id}`, {
+            await ensureOk(await fetch(`${API}/campaigns/${id}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -668,7 +674,7 @@
                 description: document.getElementById('editCampaignDescription').value,
                 goalAmount: parseFloat(document.getElementById('editCampaignGoal').value)
               })
-            });
+            }), 'Failed to update campaign');
 
             // 2) Upload image if selected
             const fileInput = document.getElementById('editCampaignImageFile');
@@ -683,7 +689,7 @@
             showToast('Campaign updated!');
             closeModal('editCampaignModal');
             await renderOrgCampaignsFull();
-          } catch(err) { showToast('Failed to update', 'error'); }
+          } catch(err) { showToast(err.message || 'Failed to update', 'error'); }
         });
       }
 
@@ -740,11 +746,11 @@
       const id = document.getElementById('editCampaignId').value;
       if (!id || !confirm('Delete this campaign?')) return;
       try {
-        await fetch(`${API}/campaigns/${id}`, { method: 'DELETE' });
+        await ensureOk(await fetch(`${API}/campaigns/${id}`, { method: 'DELETE' }), 'Failed to delete campaign');
         showToast('Campaign deleted!');
         closeModal('editCampaignModal');
         await renderOrgCampaignsFull();
-      } catch(e) { showToast('Failed to delete', 'error'); }
+      } catch(e) { showToast(e.message || 'Failed to delete', 'error'); }
     }
 
     window.editOrgCampaign = editOrgCampaign;

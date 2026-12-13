@@ -278,7 +278,7 @@ async function apiRegister(name, email, password, role) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, email, password, role })
   });
-  if (!res.ok) throw new Error('Registration failed');
+  if (!res.ok) throw new Error(await parseApiError(res, 'Registration failed'));
   return res.json();
 }
 
@@ -348,13 +348,13 @@ async function apiUpdateCampaign(id, campaignData) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(campaignData)
   });
-  if (!res.ok) throw new Error('Failed to update campaign');
+  if (!res.ok) throw new Error(await parseApiError(res, 'Failed to update campaign'));
   return res.json();
 }
 
 async function apiDeleteCampaign(id) {
   const res = await fetch(`${API_BASE}/campaigns/${id}`, { method: 'DELETE' });
-  if (!res.ok) throw new Error('Failed to delete campaign');
+  if (!res.ok) throw new Error(await parseApiError(res, 'Failed to delete campaign'));
 }
 
 // --- DONATIONS ---
@@ -412,7 +412,7 @@ async function apiGetVolunteersByUser(userId) {
 
 async function apiApproveVolunteer(id) {
   const res = await fetch(`${API_BASE}/volunteers/${id}/approve`, { method: 'PUT' });
-  if (!res.ok) throw new Error('Failed to approve volunteer');
+  if (!res.ok) throw new Error(await parseApiError(res, 'Failed to approve volunteer'));
   return res.json();
 }
 
@@ -958,7 +958,7 @@ async function adminDeleteCampaign(id) {
     await apiDeleteCampaign(id);
     showToast('Campaign deleted');
     initAdminDashboard();
-  } catch(e) { showToast('Failed to delete campaign', 'error'); }
+  } catch(e) { showToast(e.message || 'Failed to delete campaign', 'error'); }
 }
 
 function renderUsersTable(users) {
@@ -1584,7 +1584,8 @@ function showToast(message, type = 'success') {
   }
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span>`;
+  toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span></span>`;
+  toast.querySelector('span').textContent = message;
   container.appendChild(toast);
   setTimeout(() => { toast.style.animation = 'slideOutRight 0.3s forwards'; setTimeout(() => toast.remove(), 300); }, 3000);
 }
@@ -2025,7 +2026,7 @@ async function deleteCampaign() {
     const campaigns = await apiGetCampaigns();
     campaignsData = campaigns;
     renderOrgCampaigns();
-  } catch(e) { showToast('Failed to delete', 'error'); }
+  } catch(e) { showToast(e.message || 'Failed to delete', 'error'); }
 }
 
 function createNewCampaign() {
